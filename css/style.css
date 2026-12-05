@@ -1,0 +1,605 @@
+/* Focus Dashboard — minimal, card-based single-column layout. */
+
+:root {
+  --bg: #f4f5f7;
+  --card-bg: #ffffff;
+  --text: #1f2933;
+  --muted: #6b7280;
+  --border: #e5e7eb;
+  --border-strong: #c8ccd4;
+  --control-bg: #ffffff;
+  --control-bg-hover: #f0f2f5;
+  --control-bg-active: #e4e7ec;
+  --input-bg: #ffffff;
+  --placeholder: #9ca3af;
+  --accent: #2563eb;
+  --accent-dark: #1d4ed8;
+  --danger: #dc2626;
+  --danger-dark: #b91c1c;
+  --danger-soft: #fee2e2;
+  --shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+  --radius: 10px;
+  --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica,
+    Arial, sans-serif;
+  --on-accent: #ffffff;
+}
+
+/* Dark theme: applied via the class on <html> (authoritative), set by the
+   pre-paint inline script and toggled by the app. */
+:root.dark {
+  --bg: #111827;
+  --card-bg: #1f2937;
+  --text: #e5e7eb;
+  --muted: #9ca3af;
+  --border: #374151;
+  --border-strong: #4b5563;
+  --control-bg: #1f2937;
+  --control-bg-hover: #374151;
+  --control-bg-active: #4b5563;
+  --input-bg: #111827;
+  --placeholder: #6b7280;
+  --accent: #3b82f6;
+  --accent-dark: #60a5fa;
+  --danger: #f87171;
+  --danger-dark: #ef4444;
+  --danger-soft: #7f1d1d;
+  --shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
+  --on-accent: #ffffff;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font);
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.5;
+}
+
+/* Centered single-column layout */
+.dashboard {
+  max-width: 34rem;
+  margin: 0 auto;
+  padding: 1.5rem 1rem 3rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+/* ---------- Greeting / header ---------- */
+.greeting-widget {
+  text-align: center;
+  padding: 0.5rem 0 0.25rem;
+}
+
+.greeting-widget h1 {
+  margin: 0 0 0.25rem;
+  font-size: 1.75rem;
+  font-weight: 600;
+}
+
+.clock {
+  margin: 0;
+  font-size: 3rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
+}
+
+.date {
+  margin: 0.25rem 0 0;
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+
+/* ---------- Fixed top-right control cluster ---------- */
+.top-controls {
+  position: fixed;
+  top: 0.75rem;
+  right: 0.75rem;
+  z-index: 10;
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+/* Change Name button (left of the theme toggle). Styled with the theme
+   CSS variables; inherits the global button hover/focus-visible styles. */
+.name-change-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.4rem 0.75rem;
+  font-size: 0.85rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--control-bg);
+  color: var(--text);
+  box-shadow: var(--shadow);
+  cursor: pointer;
+}
+
+.name-change-btn .icon {
+  font-size: 0.85rem;
+  line-height: 1;
+}
+
+.name-change-btn:hover {
+  background: var(--control-bg-hover);
+  border-color: var(--border-strong);
+}
+
+.name-change-btn:active {
+  background: var(--control-bg-active);
+}
+
+/* ---------- Theme toggle switch ---------- */
+.theme-toggle {
+  padding: 0.25rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--control-bg);
+  box-shadow: var(--shadow);
+  display: inline-flex;
+  align-items: center;
+}
+
+.theme-toggle:hover {
+  background: var(--control-bg-hover);
+  border-color: var(--border-strong);
+}
+
+/* Track layout: sun (left) — thumb — moon (right). The `dark` class on
+   <html> is authoritative (set pre-paint, toggled by the app). */
+.theme-toggle-track {
+  display: flex;
+  align-items: center;
+  width: 3.4rem;
+  height: 1.5rem;
+  padding: 0.15rem;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #c7d2fe, #e5e7eb);
+  transition: background 0.2s ease;
+}
+
+:root.dark .theme-toggle-track {
+  background: linear-gradient(90deg, #1e3a8a, #374151);
+}
+
+.theme-toggle-track .icon {
+  font-size: 0.75rem;
+  line-height: 1;
+  flex: 0 0 auto;
+}
+
+.theme-toggle-thumb {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.2rem;
+  height: 1.2rem;
+  border-radius: 50%;
+  background: var(--control-bg);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+  flex: 0 0 auto;
+  transition: margin-left 0.2s ease;
+}
+
+/* Light mode: thumb at flex-start, moon shown at the right end. */
+:root:not(.dark) .theme-toggle-track {
+  justify-content: flex-start;
+}
+
+:root:not(.dark) .icon-sun {
+  display: none;
+}
+
+:root:not(.dark) .icon-moon {
+  margin-left: auto;
+}
+
+/* Dark mode: moon hidden, sun shown at the left, thumb slides to flex-end. */
+:root.dark .theme-toggle-track {
+  justify-content: flex-start;
+}
+
+:root.dark .icon-moon {
+  display: none;
+}
+
+:root.dark .theme-toggle-thumb {
+  margin-left: auto;
+}
+
+/* Smooth color transition when switching themes */
+body {
+  transition: background-color 0.25s ease, color 0.25s ease;
+}
+
+/* ---------- Cards ---------- */
+.card {
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 1.25rem;
+}
+
+.card h2 {
+  margin: 0 0 1rem;
+  font-size: 1.1rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+/* ---------- Focus timer ---------- */
+.timer-card {
+  text-align: center;
+}
+
+.timer-display {
+  margin: 0.5rem 0 1rem;
+  font-size: 4rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.04em;
+}
+
+.timer-controls {
+  display: flex;
+  justify-content: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+/* ---------- Forms and inputs ---------- */
+.task-form,
+.link-form {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.task-form input[type="text"],
+.link-form input[type="text"] {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.link-form input[type="text"] {
+  flex: 1 1 40%;
+}
+
+input[type="text"] {
+  font: inherit;
+  padding: 0.5rem 0.65rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--input-bg);
+  color: inherit;
+}
+
+input[type="text"]::placeholder {
+  color: var(--placeholder);
+}
+
+input[type="text"]:hover {
+  border-color: var(--border-strong);
+}
+
+input[type="text"]:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+  border-color: var(--accent);
+}
+
+/* ---------- Buttons ---------- */
+button {
+  font: inherit;
+  padding: 0.5rem 0.9rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--control-bg);
+  color: inherit;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+button:hover {
+  background: var(--control-bg-hover);
+  border-color: var(--border-strong);
+}
+
+button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+button:active {
+  background: var(--control-bg-active);
+}
+
+/* Primary (Add / Start) buttons */
+#task-add,
+#link-add,
+#timer-start {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent);
+}
+
+#task-add:hover,
+#link-add:hover,
+#timer-start:hover {
+  background: var(--accent-dark);
+  border-color: var(--accent-dark);
+}
+
+/* ---------- Task list ---------- */
+.task-list {
+  list-style: none;
+  margin: 1rem 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.task-list li {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.5rem 0.6rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--control-bg);
+}
+
+.task-list li:hover {
+  border-color: var(--border-strong);
+}
+
+/* Checkbox */
+.task-list input[type="checkbox"] {
+  width: 1.1rem;
+  height: 1.1rem;
+  flex: none;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+.task-list input[type="checkbox"]:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Task label */
+.task-list label {
+  flex: 1 1 auto;
+  min-width: 0;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+
+.task-list li.done label {
+  text-decoration: line-through;
+  color: var(--muted);
+}
+
+/* Row action buttons (edit / delete) */
+.task-list .row-btn,
+.link-row .row-btn {
+  padding: 0.2rem 0.5rem;
+  font-size: 0.8rem;
+  flex: none;
+}
+
+.task-list .delete-btn:hover,
+.link-row .remove-btn:hover {
+  background: var(--danger-soft);
+  border-color: var(--danger);
+  color: var(--danger);
+}
+
+.task-list .delete-btn:focus-visible,
+.link-row .remove-btn:focus-visible {
+  outline-color: var(--danger);
+}
+
+/* Inline error message under the add-task form (duplicates etc.) */
+.form-error {
+  margin: 0.5rem 0 0;
+  color: var(--danger);
+  font-size: 0.85rem;
+}
+
+.form-error[hidden] {
+  display: none;
+}
+
+/* Edit-in-place input inside a task row */
+.task-list li input[type="text"] {
+  flex: 1 1 auto;
+  padding: 0.25rem 0.4rem;
+}
+
+/* Empty-list hint */
+.task-list:empty::after,
+.quick-links:empty::after {
+  content: "Nothing here yet.";
+  display: block;
+  color: var(--muted);
+  font-size: 0.85rem;
+  text-align: center;
+  padding: 0.75rem 0;
+}
+
+/* ---------- Quick links ---------- */
+.quick-links {
+  margin-top: 1rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.link-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.link-row .link-btn {
+  font-weight: 500;
+  color: var(--accent);
+  text-decoration: none;
+  padding: 0.3rem 0.65rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.link-row .link-btn:hover {
+  background: var(--control-bg-hover);
+  border-color: var(--border-strong);
+  color: var(--accent-dark);
+}
+
+.link-row .link-btn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.link-row .remove-btn {
+  padding: 0.2rem 0.45rem;
+  font-size: 0.8rem;
+  line-height: 1.2;
+  color: var(--muted);
+}
+
+/* ---------- Screen-reader only ---------- */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ---------- Name modal (Task 8.2) ---------- */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  background: rgba(0, 0, 0, 0.45);
+}
+
+:root.dark .modal-overlay {
+  background: rgba(0, 0, 0, 0.6);
+}
+
+.modal-overlay[hidden] {
+  display: none;
+}
+
+.modal-card {
+  width: min(26rem, 100%);
+  background: var(--card-bg);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow), 0 8px 24px rgba(0, 0, 0, 0.18);
+  padding: 1.5rem 1.5rem 1.25rem;
+}
+
+.modal-card h2 {
+  margin: 0 0 1rem;
+  font-size: 1.15rem;
+  font-weight: 600;
+}
+
+.name-form {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.name-form input[type="text"] {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.name-form .primary-btn {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent);
+}
+
+.name-form .primary-btn:hover {
+  background: var(--accent-dark);
+  border-color: var(--accent-dark);
+}
+
+.modal-card .form-error {
+  margin: 0.5rem 0 0;
+}
+
+/* Narrow screens: stack the name form */
+@media (max-width: 30rem) {
+  .name-form {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .name-form .primary-btn {
+    width: 100%;
+  }
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 30rem) {
+  .dashboard {
+    padding: 1rem 0.75rem 2rem;
+  }
+
+  .clock {
+    font-size: 2.25rem;
+  }
+
+  .timer-display {
+    font-size: 3rem;
+  }
+
+  /* Stack form rows on narrow screens */
+  .task-form,
+  .link-form {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .task-form button,
+  .link-form button {
+    width: 100%;
+  }
+
+  .link-form input[type="text"] {
+    flex: 1 1 auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  button,
+  .link-row .link-btn {
+    transition: none;
+  }
+}

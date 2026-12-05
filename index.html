@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Focus Dashboard — a minimal start page with a greeting, focus timer, to-do list, and quick links.">
+  <title>Focus Dashboard</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script>
+    // Apply the saved (or system-default) theme before first paint to avoid
+    // a flash of the wrong theme. Kept tiny and inline on purpose.
+    (function () {
+      try {
+        var saved = localStorage.getItem("theme");
+        var dark =
+          saved === "dark" ||
+          (saved !== "light" &&
+            window.matchMedia("(prefers-color-scheme: dark)").matches);
+        if (dark) {
+          document.documentElement.classList.add("dark");
+        }
+      } catch (error) {
+        /* storage unavailable: keep default light theme */
+      }
+    })();
+  </script>
+  <script src="js/app.js" defer></script>
+</head>
+<body>
+  <main class="dashboard">
+    <!-- Greeting / header -->
+    <header class="greeting-widget" aria-label="Greeting and current time">
+      <h1 id="greeting" aria-live="polite">Good evening</h1>
+      <p id="clock" class="clock">--:--</p>
+      <p id="date" class="date">&nbsp;</p>
+    </header>
+
+    <!-- Fixed top-right control cluster: Change Name (left) + theme toggle (right) -->
+    <div class="top-controls">
+      <button type="button" id="name-change-btn" class="name-change-btn" aria-label="Change your name" title="Change your name">
+        <span class="icon" aria-hidden="true">👤</span> Name
+      </button>
+      <button type="button" id="theme-toggle" class="theme-toggle" aria-pressed="false" aria-label="Activate dark mode" title="Toggle dark / light mode">
+        <span class="theme-toggle-track" aria-hidden="true">
+          <span class="icon icon-sun">☀️</span>
+          <span class="theme-toggle-thumb"></span>
+          <span class="icon icon-moon">🌙</span>
+        </span>
+      </button>
+    </div>
+
+    <!-- Focus timer -->
+    <section class="card timer-card" aria-label="Focus timer">
+      <h2>Focus Timer</h2>
+      <p id="timer-display" class="timer-display" role="timer" aria-live="polite">25:00</p>
+      <div class="timer-controls">
+        <button type="button" id="timer-start">Start</button>
+        <button type="button" id="timer-stop">Stop</button>
+        <button type="button" id="timer-reset">Reset</button>
+      </div>
+    </section>
+
+    <!-- To-do list -->
+    <section class="card task-card" aria-label="To-do list">
+      <h2>To-Do</h2>
+      <form id="task-form" class="task-form">
+        <label for="task-input" class="sr-only">New task</label>
+        <input type="text" id="task-input" name="text" placeholder="What needs doing?" autocomplete="off" required>
+        <button type="submit" id="task-add">Add</button>
+      </form>
+      <p id="task-error" class="form-error" role="alert" hidden></p>
+      <ul id="task-list" class="task-list"></ul>
+    </section>
+
+    <!-- Quick links -->
+    <section class="card links-card" aria-label="Quick links">
+      <h2>Quick Links</h2>
+      <form id="link-form" class="link-form">
+        <label for="link-name" class="sr-only">Link name</label>
+        <input type="text" id="link-name" name="name" placeholder="Name" autocomplete="off" required>
+        <label for="link-url" class="sr-only">Link URL</label>
+        <input type="text" id="link-url" name="url" placeholder="example.com" autocomplete="off" required>
+        <button type="submit" id="link-add">Add</button>
+      </form>
+      <div id="quick-links" class="quick-links"></div>
+    </section>
+  </main>
+
+  <!-- Name modal: shown on first visit (no stored name) and via the
+       Change Name button. (Task 8.2) -->
+  <div id="name-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="name-modal-title" hidden>
+    <div class="modal-card">
+      <h2 id="name-modal-title">Welcome! What's your name?</h2>
+      <form id="name-form" class="name-form">
+        <label for="name-input" class="sr-only">Your name</label>
+        <input type="text" id="name-input" name="name" placeholder="Your name" autocomplete="off" maxlength="40" autofocus>
+        <button type="submit" id="name-save" class="primary-btn">Save</button>
+      </form>
+      <p id="name-error" class="form-error" role="alert" hidden></p>
+    </div>
+  </div>
+</body>
+</html>
